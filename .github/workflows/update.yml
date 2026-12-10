@@ -1,0 +1,88 @@
+name: Update patch data and deploy
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # every day at 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild the data even if no new patch is out"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["site/**", "build/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      built: ${{ steps.build.outputs.built }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Pillow (for the icon sprites)
+        run: pip install pillow
+
+      - name: Restore downloaded game files
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: game-files-${{ github.run_id }}
+          restore-keys: game-files-
+
+      - name: Build data for the latest patches
+        id: build
+        run: python build/build.py ${{ inputs.force && '--force' || '' }}
+
+      - name: Save downloaded game files
+        if: steps.build.outputs.built == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: game-files-${{ github.run_id }}
+
+      - name: Commit the new data
+        if: steps.build.outputs.built == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update game data to patch $(grep -o 'PATCH=\"[^\"]*' site/data.js | cut -d'\"' -f2)"
+          git push
+
+      - name: Package the site
+        if: github.event.repository.private == false && (steps.build.outputs.built == 'true' || github.event_name != 'schedule')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: update
+    # GitHub Pages is free for public repos; a private repo on the free plan has no Pages, so skip
+    if: github.event.repository.private == false && (needs.update.outputs.built == 'true' || github.event_name != 'schedule')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
