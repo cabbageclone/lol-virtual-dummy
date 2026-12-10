@@ -4,6 +4,8 @@ Pick a champion and give it two builds. Then hit a target champion with each one
 
 It is a static web page: no backend, no account, no API key. A daily GitHub Action keeps it on the latest patch on its own.
 
+**Live site:** https://cabbageclone.github.io/lol-virtual-dummy/
+
 > Prototype and portfolio project. The math aims to be close, not exact (see [What is simplified](#what-is-simplified)).
 
 ## What it does
