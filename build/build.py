@@ -98,6 +98,17 @@ def num(x):
     return str(int(x)) if x == int(x) else repr(x)
 
 
+def windups(P):
+    """Share of each auto-attack spent winding up: 0.3 plus the champion's offset (Caitlyn: 0.177)."""
+    out = {}
+    for cid, c in P['champs'].items():
+        b = P['bins'][cid]
+        rec = next((v for k, v in b.items() if k.lower() == f'characters/{cid.lower()}/characterrecords/root'), {})
+        off = (rec.get('basicAttack') or {}).get('mAttackDelayCastOffsetPercent', 0) or 0
+        out[c['name']] = round(0.3 + float(off), 4)
+    return out
+
+
 def champ_lines(P):
     out = {}
     for cid, c in P['champs'].items():
@@ -256,6 +267,12 @@ def abilities(P, tooltips):
                         parts.append({'c': nm, 't': TY[m.group(1)], 'pct': pct, 'mul': float(ph.group(2)) if ph.group(2) else None})
             d = _spelldata(sp, [p['c'] for p in parts]) if sp else {'calc': {}, 'dv': {}, 'eff': []}
             res[slot] = {'n': s['name'], 'parts': parts, 'mr': s['maxrank'], **d}
+            if sp:  # timing for the combo-time estimate: cast time and cooldown per rank
+                res[slot]['ct'] = round(float(sp.get('spellCastTime', 0.25)), 3)
+                cd = sp.get('cooldownTime') or []
+                res[slot]['cd'] = [round(float(x), 2) for x in cd[1:1 + s['maxrank']]] if len(cd) > 1 else [round(float(x), 2) for x in s.get('cooldown', [])]
+            else:
+                res[slot]['ct'], res[slot]['cd'] = 0.25, [round(float(x), 2) for x in s.get('cooldown', [])]
         pk = [k for k in spells if 'passive' in k and spells[k].get('mSpellCalculations')]
         pparts = []
         if pk:
@@ -431,6 +448,7 @@ def build(force=False):
                f'const RECIPE={dump(recipe)};\n'
                f'/* per-patch values of ally and target effects that differ from the latest patch */\nconst PFX={dump(pfx)};\n'
                f'/* checks across the patches in the list: are rune texts and item recipes unchanged? */\nconst SAME={dump(same)};\n'
+               f'/* share of each auto-attack that is windup (the rest can be cancelled by the next action) */\nconst WINDUP={dump(windups(L))};\n'
                f'const BUILT="{time.strftime("%Y-%m-%d")}";\n')
     open(os.path.join(tmp, 'data.js'), 'w', encoding='utf-8').write(data_js)
 

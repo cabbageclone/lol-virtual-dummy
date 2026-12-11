@@ -169,6 +169,7 @@ footer{font-size:13px;color:var(--mute)}
   <ul class="note">
     <li>Pick any of the last eight patches (<span class="pnFirst"></span> to <span class="pnLast"></span>) at the top. Champion base stats and growth come from Riot's public Data Dragon files for that patch. Patch names follow Riot's patch notes: the selected patch, <span class="pnSel"></span>, is numbered <span class="pvSel"></span> in Riot's data files, so the two are the same patch with a different label. Everything follows the selected patch: champion base stats, item stats, ability and passive damage, ally buffs, debuffs and target states come from that patch's own files. <span class="pnSame"></span> Data Dragon has listed 0 attack damage growth for every champion since patch 26.5, so AD growth per level is read from that patch's game files (via CommunityDragon) instead.</li>
     <li>Ability and passive damage is read from the <span class="pnSel"></span> game files for every champion: base damage per rank and scaling with AD, AP, armor, magic resist, health, crit and lethality. Each damage line from the tooltip is a separate chip you can switch on or off. Stacks come from the stacks box next to a stacking champion (Nasus, Thresh, Kindred, Cho’Gath, Smolder, Aurelion Sol for ability damage; Veigar, Senna, Thresh, Sion, Cho’Gath for stats). Level-based passive values (Braum, Katarina, Kha’Zix, Kayn, Milio and others) are read too. Mana-based damage, minimum damage floors and conditions are not counted; abilities that use them show a warning sign. Percent-health damage is taken from the target's maximum health.</li>
+    <li>Combo time is estimated from the game files unless you type your own: each auto takes one attack at your attack speed, an auto followed by an ability only needs its windup (the rest is cancelled), abilities take their cast time, and an ability used twice waits for its cooldown, shortened by ability haste. Channels, dashes, travel time and resets are not counted, so type your own time if you play the combo faster or slower. Time to kill, the trade window and ramping items (Liandry's, Riftmaker) use this time.</li>
     <li>The combo counts each icon once. Ranks follow your level and skill order (R at 6, 11 and 16) on the chart, so every level uses the ranks a real game would have.</li>
     <li>Item stats come from each item's stat block. The main damage passives use <span class="pnSel"></span> game values and are counted in every number: on-hit damage (Recurve Bow, Wit's End, Nashor's Tooth, Guinsoo's, Terminus, Titanic Hydra, Blade of The Ruined King on current health), every 3rd auto (Kraken Slayer), energized and charged attacks once per combo (Statikk Shiv, Rapid Firecannon, Heartsteel), Spellblade on an auto right after an ability (only the strongest one), ability burns and echoes (Liandry's, Blackfire Torch, Luden's), Eclipse, Stormsurge, Shadowflame below 40%, The Collector's execute, Sundered Sky's first-auto crit, armor shred and pen (Black Cleaver, Terminus, averaged over the combo's hits), damage amps (Liandry's and Riftmaker ramp with the combo's cast time; Lord Dominik's from the target's bonus health; Spear of Shojin on abilities), and stat passives (Rabadon's, Overlord's Bloodmail, Riftmaker). Actives, healing, shields, speed and other conditional passives are not counted; each build lists what its items add and what is left out.</li>
     <li>Runes use <span class="pnSel"></span> values. Keystones proc once per combo; Press the Attack needs 3 autos in the combo; Lethal Tempo and Conqueror are fully stacked; Legend runes have full stacks; Cut Down and Coup de Grace are averaged over the target's health. Hail of Blades counts its on-hit damage but not its attack speed.</li>
@@ -387,7 +388,8 @@ S.merged=true;S.mode="cmp";
 {const T=S.cmp2.T;if(!S.v5&&T.c==="Nasus"&&(T.st||[]).some(x=>/Nasus R|No ult/.test(x.name||"")))S.cmp2.T=structuredClone(DEF.cmp2.T);
   S.cmp2.T.st.forEach(st=>{if(!st.on)st.on=((st.b&&st.b.sl)||[]).map(x=>{const e=TSELF.find(y=>y[0]===x.id);return e&&e[2].ic[1]===S.cmp2.T.c?e[2].ic[2]:null}).filter(Boolean);delete st.b});if(!S.v6){const st=S.cmp2.T.st;if(st[0]&&st[0].name==="No ult")st[0]={name:"Base",on:[]};if(st[1]&&st[1].name==="Nasus R active"){st[1]={name:"Abilities up",on:[]};S.cmp2.T.two=false}}
   if(!S.v7){const C=S.cmp2;[C.A,C.B,C.T].forEach(o=>(o.ss||[]).forEach(n=>{const t=TOKSUM[n];if(t&&o.cb&&!o.cb.includes(t))o.cb.push(t)}))}
-  S.v4=true;S.v5=true;S.v6=true;S.v7=true}delete S.team;delete S.tb;
+  S.v4=true;S.v5=true;S.v6=true;S.v7=true}
+if(!S.v8){S.cmp2.castO=0;S.cmp2.T.castO=0;S.v8=true}delete S.team;delete S.tb;
 /* per-patch values of ally and target effects (only ones that changed from the latest patch) */
 const FXBASE=new Map();
 function applyFx(v){[DEB,TSELF,ABUFF].forEach(L=>L.forEach(e=>{if(!FXBASE.has(e[0]))FXBASE.set(e[0],{...e[2]});e[2]={...FXBASE.get(e[0]),...((PFX[v]||{})[e[0]]||{})}}))}
@@ -430,7 +432,7 @@ function stats(x,b,rn,L){
   const own=new Set(x.items||[]);if(own.has("Overlord's Bloodmail"))bad+=0.025*(hp-hpBase);if(own.has("Riftmaker"))ap+=0.02*(hp-hpBase);if(own.has("Rabadon's Deathcap"))ap*=1.3;
   return{items:[...own],c,name:x.c,L,stacks:stk,melee,adaptAD,hp,hpBase,base,bad,ad:base+bad,ap,asb,as:Math.min(2.5,c.as*(1+(c.asl*g+asb)/100)),
     cc:Math.min(100,v("cc")),cm:1.75+v("cd")/100,ar:arBase+v("ar")+gb.arm,arBase,mr:mrBase+v("mr")+gb.arm,mrBase,
-    let:v("let"),arp:v("arp"),mpen:v("mpen"),mpp:v("mpp"),ls:v("ls")+(m("Legend: Bloodline")?6.75:0),ov:v("ov"),
+    ah:v("ah")+(rn.off==="ah"?8:0),let:v("let"),arp:v("arp"),mpen:v("mpen"),mpp:v("mpp"),ls:v("ls")+(m("Legend: Bloodline")?6.75:0),ov:v("ov"),
     gold:(x.items||[]).reduce((s,n)=>s+(ITEMS[n]?ITEMS[n].gold:0),0)};
 }
 const mult=r=>r>=0?100/(100+r):2-100/(100-r);
@@ -483,10 +485,20 @@ function itemPost(A,T,k,d,o){const I=new Set(A.items||[]),h=n=>I.has(n),cb=k.cb|
   if(h("Shadowflame")){const tot=dealt(),low=Math.max(0,Math.min(tot,o.pool)-0.6*o.pool);if(low>0&&tot>0){const v=low*(d.m+d.t)/tot*0.2;d.m+=v;notes.push(["Shadowflame",`${fmt(v)} extra damage: magic and true damage deal 20% more once the target is below 40%`])}else notes.push(["Shadowflame","the combo doesn't bring the target below 40%, so it adds nothing now"])}
   if(h("The Collector")){const tot=dealt();if(tot<o.pool&&tot>=o.pool-0.05*T.hp){const v=o.pool-tot;d.t+=v;notes.push(["The Collector",`executes the last ${fmt(v)} health (below 5%)`])}else notes.push(["The Collector","executes below 5% health; this combo "+(tot>=o.pool?"kills anyway":"doesn't get there")])}
   return{notes,perAuto,no:[...I].filter(n=>ITEMNO.includes(n))}}
+/* combo time estimate, assuming clean execution: an auto takes one attack period, but an auto followed by an ability
+   (or ending the combo) only needs its windup; abilities take their cast time; an ability used again waits for its cooldown,
+   shortened by ability haste; the passive and summoner spells take no time. Channels, dashes and travel time are not counted. */
+function comboTime(k,A){const cb=k.cb||[],per=1/(A.as||0.625),wu=((typeof WINDUP!=="undefined"&&WINDUP[k.c])||0.3)*per,ah=A.ah||0,last={};let t=0;
+  cb.forEach((tk,i)=>{if(tk==="AA"){const nx=cb[i+1];t+=!nx||ABTOK(nx)?wu:per;return}
+    if(!ABTOK(tk))return;const rk=rankOf(k,tk,A.L);if(!rk)return;const sp=ABIL&&ABIL[k.c]&&ABIL[k.c][tk];
+    if(last[tk]!=null&&sp&&sp.cd&&sp.cd.length)t=Math.max(t,last[tk]+sp.cd[Math.min(rk,sp.cd.length)-1]*100/(100+ah));
+    last[tk]=t;t+=sp&&sp.ct!=null?sp.ct:0.25});
+  return t}
+const kitCast=(k,A)=>+k.castO>0?+k.castO:comboTime(k,A);
 function hit(A,k,T,tdef){ // A attacker stats, k kit (c, cb, pt, rk, order, ab, cast, b, rn), T target stats
   if(S.crit!=="avg")A={...A,cc:S.crit==="none"||!A.cc?0:100};
   const rn=k.rn||rnDef(),b=k.b||{},m=n=>rn.m.includes(n),L=A.L;
-  const cb0=k.cb||[],IP=itemPre(A,T,cb0,+k.cast||0);
+  k={...k,cast:kitCast(k,A)};const cb0=k.cb||[],IP=itemPre(A,T,cb0,k.cast);
   const ad0=afterDeb(T,b);let ar=ad0.ar;if(ar>0)ar*=1-IP.shred/100;if(ar>0)ar*=(1-A.arp/100)*(1-IP.pen/100);if(ar>0)ar=Math.max(0,ar-A.let);
   let mr=ad0.mr;if(mr>0)mr*=(1-A.mpp/100)*(1-IP.pen/100);if(mr>0)mr=Math.max(0,mr-A.mpen);
   const pool=T.hp+(+tdef.shield||0)+(+tdef.xsh||0)+aggBuffs(tdef,T.L).sh,oh=aggBuffs(b,L).oh;
@@ -520,7 +532,7 @@ function hit(A,k,T,tdef){ // A attacker stats, k kit (c, cb, pt, rk, order, ab, 
   const combo=d.p+d.m+d.t,dps=(auto+ltDmg+ohAll+IT2.perAuto)*A.as,cast=+k.cast||0;
   const ttk=combo>=pool?cast:(dps>0?cast+(pool-combo)/dps:Infinity);
   const tw=Math.max(0,(+S.win||0)-cast),trade=combo+dps*tw,heal=(d.p+auto*A.as*tw)*A.ls/100+trade*A.ov/100;
-  return{d,combo,pool,auto,dps,ttk,trade,heal,unk,ehpP:pool/mult(ar),ehpM:pool/mult(mr),ar,mr,autoKill:Math.ceil(pool/Math.max(auto+ltDmg+IT2.perAuto,1e-9)),items:IP.notes.concat(IT2.notes),itemNo:IT2.no};
+  return{cast,d,combo,pool,auto,dps,ttk,trade,heal,unk,ehpP:pool/mult(ar),ehpM:pool/mult(mr),ar,mr,autoKill:Math.ceil(pool/Math.max(auto+ltDmg+IT2.perAuto,1e-9)),items:IP.notes.concat(IT2.notes),itemNo:IT2.no};
 }
 const fmt=n=>isFinite(n)?Math.round(n).toLocaleString():"∞";
 const sec=n=>isFinite(n)?n.toFixed(1)+" s":"never";
@@ -538,8 +550,8 @@ const unkNote=u=>u?`<p class="verdict warn">Some abilities in the combo use mana
 
 /* build vs build */
 const METRICS={pct:["Combo damage, % of target HP (over 100% is overkill)",r=>r.combo/r.pool*100,v=>Math.round(v)+"%"],ttk:["Time to kill (s)",r=>Math.min(r.ttk,60),v=>v.toFixed(1)+" s"],dps:["Auto-attack DPS",r=>r.dps,v=>fmt(v)],combo:["Combo damage",r=>r.combo,v=>fmt(v)]};
-const cmpKit=bk=>{const C=S.cmp2,B=C[bk];return{c:C.c,cb:B.cb,pt:C.pt,rk:null,order:C.order,ab:C.ab,cast:C.cast,b:B.b,rn:B.rn,ss:B.ss}};
-const tKit=()=>{const T=S.cmp2.T;return{c:T.c,cb:T.cb,pt:T.pt,rk:null,order:T.order,ab:T.ab||[],cast:T.cast,b:T.b||{},rn:T.rn,ss:T.ss}};
+const cmpKit=bk=>{const C=S.cmp2,B=C[bk];return{c:C.c,cb:B.cb,pt:C.pt,rk:null,order:C.order,ab:C.ab,castO:C.castO,b:B.b,rn:B.rn,ss:B.ss}};
+const tKit=()=>{const T=S.cmp2.T;return{c:T.c,cb:T.cb,pt:T.pt,rk:null,order:T.order,ab:T.ab||[],castO:T.castO,b:T.b||{},rn:T.rn,ss:T.ss}};
 const tLvl=L=>S.cmp2.T.follow?L:+S.cmp2.T.lvl;
 /* self effects active in target state si at attacker level L: the abilities switched on there, plus (when it fights back) the ones in its combo */
 function stateFx(si,L){const T=S.cmp2.T,tl=tLvl(L),k=tKit(),out=[],st=T.st[si]||{};
@@ -623,6 +635,10 @@ function render(){
   {const el=document.getElementById("ibT");if(el){el.hidden=!C.T.fight||!C.T.useItems;if(!el.hidden)el.innerHTML=itemBreak(fightAt("A",C.at,0).q,tLvl(C.at),"its",true)}}
   document.querySelectorAll("[data-rbk]").forEach(el=>{const p=el.dataset.rbk,o=getP(p),isT=p==="cmp2.T",L=isT?tLvl(C.at):C.at;
     const A=isT?stats({c:C.T.c,items:tOwn(C.at),stacks:C.T.stacks},C.T.b,C.T.rn,L):stats({c:C.c,items:buildOwn(p.split(".")[1],C.at),stacks:C.stacks},o.b,o.rn,L);el.innerHTML=runeBreak(o.rn,A,L,o.cb)});
+  document.querySelectorAll("[data-ctest]").forEach(el=>{const isT=el.dataset.ctest==="cmp2.T",o=isT?C.T:C,L=C.at,man=+o.castO>0;
+    const est=isT?[[C.T.c,(()=>{const tk=tKit();tk.castO=0;return comboTime(tk,tAt(L,0).T)})()]]:["A","B"].map(k=>{const kit=cmpKit(k);kit.castO=0;return[C[k].name||("Build "+k),comboTime(kit,cmpRun(k,L,false,0).A)]});
+    const e=est.map(([n,t])=>`${esc(n)} ${t.toFixed(2)} s`).join(", ");
+    el.innerHTML=(man?`Using your time: <b>${(+o.castO).toFixed(2)} s</b>. Estimate at level ${L}: ${e}. Clear the box to use the estimate.`:`Estimated at level ${L}: <b>${e}</b>.`)+` <span class="mute">The estimate assumes clean play: an auto followed by an ability only needs its windup, abilities take their cast time, and a repeated ability waits for its cooldown (with ability haste). Type your own time for animation cancels, resets or slower play.</span>`});
   updateParts();
 }
 /* s: stats; b: their own buffs (for shields); dz: armor/MR after the enemy's debuffs */
@@ -665,7 +681,7 @@ function skillsForm(p,o,champ,fixed){
     return`<div class="sk"><span data-tip="s|${esc(champ)}|${sl}">${sIco(champ,sl,44)}</span><div><div class="top"><span class="key">${sl==="P"?"Passive":sl}</span><span class="nm">${esc(sp.n)}</span>
     ${sl==="P"?"":`<span class="pips" data-pipof="${p}|${sl}">${Array.from({length:mr},(_,i)=>`<button class="pip" ${fixed?"disabled":""} data-pip="${p}|${sl}|${i+1}" aria-label="${esc(sp.n)} rank ${i+1}">${i+1}</button>`).join("")}</span>`}</div>
     <div class="parts">${pts.length?pts.map((q,i)=>`<button class="part" aria-pressed="${ptsOf(o,sl).includes(i)}" data-part="${p}|${sl}|${i}"><i style="background:${TC[q.t]}"></i><span data-pv="${p}|${sl}|${i}"></span></button>`).join(""):`<span class="note">No damage in the game files${sl==="P"?" for this passive":""}.</span>`}</div></div></div>`}).join("")}
-  ${fixed?"":""}<div class="g4" style="margin-top:8px">${sel(p+".order",o.order,["QWE","QEW","WQE","WEQ","EQW","EWQ"].map(x=>[x,"Max "+x.split("").join(" > ")]),"Skill order")}${num(p+".cast",o.cast,"Combo time (s)",0.25)}${p==="A"?num("win",S.win,"Trade window (s)",0.5):""}</div>`;
+  ${fixed?"":""}<div class="g4" style="margin-top:8px">${sel(p+".order",o.order,["QWE","QEW","WQE","WEQ","EQW","EWQ"].map(x=>[x,"Max "+x.split("").join(" > ")]),"Skill order")}<label>Combo time (s)<input type="number" inputmode="decimal" step="0.05" min="0" placeholder="auto" value="${+o.castO>0?o.castO:""}" data-p="${p}.castO"></label>${p==="A"?num("win",S.win,"Trade window (s)",0.5):""}</div><p class="note" data-ctest="${p}"></p>`;
 }
 function sumForm(p,ss){ss=ss||[];return`<h3>Summoner spells</h3><div class="chips">${SUMS.map(n=>`<button class="btn sm" aria-pressed="${ss.includes(n)}" data-ss="${p}|${n}" data-tip="x|${n}: ${SUMTXT[n]?SUMTXT[n](S.cmp2.at).replace(/\|/g,"/")+". Add it to the combo to use it":"no damage or defense effect, so it does not change the numbers"}">${sumIco(n,24)}${n}</button>`).join("")}</div>`}
 function comboForm(p,cb,champ){
@@ -787,7 +803,7 @@ function cmpForms(){const C=S.cmp2,T=C.T;
   <h3>Its combo</h3>${comboForm("cmp2.T",T.cb,T.c)}
   <h3>Its skills</h3>${skillsForm("cmp2.T",T,T.c,true)}
   <h3>Fight back</h3><label class="ck"><input type="checkbox" data-c="cmp2.T.fight" data-rebuild${T.fight?" checked":""}>The target hits back with this combo (adds a trade column to the table)</label>
-  <div class="g4">${num("win",S.win,"Trade window (s)",0.5)}${num("cmp2.T.cast",T.cast,"Its combo time (s)",0.25)}</div>
+  <div class="g4">${num("win",S.win,"Trade window (s)",0.5)}</div>
   ${runeForm("cmp2.T",T.rn)}</section>`;
 }
 function build(){
@@ -797,7 +813,7 @@ function build(){
 }
 const getP=path=>path.split(".").reduce((o,k)=>o[k],S);
 function setP(path,val){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
-const NUMF=/\.(lvl|min|cs|k|d|a|autos|cast|h|at|souls|drk|stacks)$|\.b\.|\.gsB?\.|^win$|^tb\./;
+const NUMF=/\.(lvl|min|cs|k|d|a|autos|cast|castO|h|at|souls|drk|stacks)$|\.b\.|\.gsB?\.|^win$|^tb\./;
 
 /* item picker and hover cards */
 const ipop=document.getElementById("ipop"),igrid=document.getElementById("igrid"),idesc=document.getElementById("idesc"),isearch=document.getElementById("isearch"),tip=document.getElementById("tip");
