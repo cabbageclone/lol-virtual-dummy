@@ -318,6 +318,12 @@ const FULL=["Q","W","E","R","AA","AA"];
 const STATSTACK={Veigar:{ap:1},Senna:{ad:0.75},Thresh:{ar:1,ap:1},Sion:{hp:1},"Cho'Gath":{hpR:[80,120,160]}};
 const STACKTXT={Veigar:"AP stacks from the passive (1 AP each)",Senna:"Mist souls (0.75 AD each)",Thresh:"souls (1 armor and 1 AP each, plus E damage)",Sion:"bonus health from the passive kills (1 health each)","Cho'Gath":"Feast stacks (80/120/160 health each by R rank, plus E damage)",Nasus:"Siphoning Strike stacks (damage added to Q)",Kindred:"marks (W and E damage)",Smolder:"dragon practice stacks (Q burn)","Aurelion Sol":"stardust (Q damage)"};
 const stackable=c=>!!STACKTXT[c];
+/* the usual lane starter for a champion's main role; it goes in the first item slot */
+const starterFor=c=>{const t=((CHAMPS[c]&&CHAMPS[c].tags)||"").split("/")[0],n={Support:"World Atlas",Mage:"Doran's Ring",Tank:"Doran's Shield"}[t]||"Doran's Blade";return ITEMS[n]?n:""};
+const isStarter=n=>!!n&&typeof ITCAT!=="undefined"&&ITCAT[n]==="s";
+/* put the champion's starter in slot 1: replace a starter or an empty first slot, otherwise shift items right into a free slot */
+function setStarter(items,c){const st=starterFor(c);if(!st||!items)return;if(!items[0]||isStarter(items[0])){items[0]=st;return}
+  const j=items.lastIndexOf("");if(j<0)return;items.splice(j,1);items.unshift(st)}
 const side=(c,lvl,items,rn,cb)=>({c,lvl,items,rn:rn||rnDef(),b:zb(),rk:null,order:"QWE",pt:{},cb:cb||FULL.slice(),cast:1.5,ab:[],gs:{min:15,cs:120,k:1,a:2}});
 /* approximate Summoner's Rift gold: 500 start, 20.4 per 10 s from 1:05, melee 21, caster 14, siege 60 rising 3 every 90 s to 90, kill 300, assist 150 */
 function goldAt(g){const t=Math.max(0,+g.min||0),sg=Math.min(90,60+3*Math.floor(Math.max(0,t-1.5)/1.5));
@@ -365,9 +371,9 @@ const DEF={mode:"cmp",win:4,patch:PATCH,crit:"avg",
   A:side("Jinx",11,["Infinity Edge","Kraken Slayer","Berserker's Greaves","","",""],rnOf("Lethal Tempo",["Legend: Alacrity","Cut Down","Sudden Impact","Treasure Hunter"],{off:"as"}),["W","AA","AA","E","R","AA"]),
   B:side("Darius",11,["Sunfire Aegis","Plated Steelcaps","Black Cleaver","","",""],rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),["E","AA","Q","W","AA","R"]),
   cmp2:{c:"Caitlyn",order:"QWE",pt:{},cast:2,ab:[],metric:"pct",noItems:false,at:11,
-    A:{name:"Crit",items:["Infinity Edge","Navori Flickerblade","Berserker's Greaves","","",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
-    B:{name:"Lethality",items:["Youmuu's Ghostblade","The Collector","Serylda's Grudge","Berserker's Greaves","",""],rn:rnOf("Press the Attack",["Presence of Mind","Legend: Alacrity","Coup de Grace","Sudden Impact","Treasure Hunter"]),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
-    T:{c:"Darius",lvl:11,items:["Stridebreaker","Plated Steelcaps","Sterak's Gage","Dead Man's Plate","",""],useItems:true,follow:true,rn:rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),cb:["E","AA","Q","W","AA","R"],order:"QEW",pt:{},cast:2,ab:[],b:zb(),
+    A:{name:"Crit",items:["Doran's Blade","Infinity Edge","Navori Flickerblade","Berserker's Greaves","",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
+    B:{name:"Lethality",items:["Doran's Blade","Youmuu's Ghostblade","The Collector","Serylda's Grudge","Berserker's Greaves",""],rn:rnOf("Press the Attack",["Presence of Mind","Legend: Alacrity","Coup de Grace","Sudden Impact","Treasure Hunter"]),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
+    T:{c:"Darius",lvl:11,items:["Doran's Blade","Stridebreaker","Plated Steelcaps","Sterak's Gage","Dead Man's Plate",""],useItems:true,follow:true,rn:rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),cb:["E","AA","Q","W","AA","R"],order:"QEW",pt:{},cast:2,ab:[],b:zb(),
       st:[{name:"Base",on:[]},{name:"Abilities up",on:[]}],two:false,fight:true,ss:["Flash","Ghost"],glimit:true,gs:{cs:120,k:1,d:0,a:2}},
     gs:{lvl:11,min:15,cs:120,k:1,d:0,a:2},gsB:{lvl:11,min:15,cs:120,k:1,d:0,a:2},link:true,limit:true}};
 function fill(d,s){if(s==null)return structuredClone(d);if(typeof d!=="object"||d===null||Array.isArray(d))return s;const o={...s};for(const k in d)o[k]=fill(d[k],s[k]);return o}
@@ -863,7 +869,7 @@ document.addEventListener("input",e=>{const t=e.target,p=t.dataset.p,c=t.dataset
   if(/^cmp2\.(gs|gsB|T\.gs)\.(min|cs|k|d|a)$/.test(p))reanchor(+S.cmp2.at);
   const v=NUMF.test(p)||t.type==="range"?(t.value===""?0:+t.value):t.value;setP(p,v);
   if(p.endsWith(".lvl")){const o=document.getElementById("lv"+pid(p.slice(0,-4)));if(o)o.textContent=v}
-  if(p.endsWith(".c")){const pre=p.slice(0,-2);if(["cmp2","A","B","cmp2.T"].includes(pre)){const o=getP(pre);o.pt={};o.rk=null;build();return}
+  if(p.endsWith(".c")){const pre=p.slice(0,-2);if(["cmp2","A","B","cmp2.T"].includes(pre)){const o=getP(pre);o.pt={};o.rk=null;(pre==="cmp2"?[o.A,o.B]:[o]).forEach(x=>x&&setStarter(x.items,o.c));build();return}
     const el=document.getElementById("pi"+pid(pre));if(el)el.innerHTML=cIco(v,56);const w=t.parentElement.querySelector(".who");if(w)w.textContent=META[v]?META[v].title:""}
   const em=p.match(/^(.*)\.b\.(bl|dl)\.\d+\.rk$/);if(em){refreshEff(em[1],em[2]==="bl"?"buff":"deb");return}
   const es=p.match(/^(.*)\.b\.sl\.\d+\.rk$/);if(es){refreshEff(es[1],"self");return}
@@ -873,7 +879,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.ipick||d.epick||d.cpick){if(!ipop.hidden&&iret===b){closePicker();return}openPicker(b);return}
   if(d.eval){toggleEff(d.eval);return}
   if(d.ival!=null){setItem(d.ival);return}
-  if(d.cval!=null){const p=ipath,pre=p.slice(0,-2),o=getP(pre);closePicker();if(o.c!==d.cval){o.c=d.cval;o.pt={};o.rk=null;build()}const nb=document.querySelector(`[data-cpick="${p}"]`);if(nb)nb.focus();return}
+  if(d.cval!=null){const p=ipath,pre=p.slice(0,-2),o=getP(pre);closePicker();if(o.c!==d.cval){o.c=d.cval;o.pt={};o.rk=null;(pre==="cmp2"?[o.A,o.B]:[o]).forEach(x=>x&&setStarter(x.items,o.c));build()}const nb=document.querySelector(`[data-cpick="${p}"]`);if(nb)nb.focus();return}
   if("iclear" in d){setItem("");return}
   if("iclose" in d){closePicker();return}
   if(d.crit){S.crit=d.crit;render();return}
