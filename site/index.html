@@ -550,8 +550,8 @@ const unkNote=u=>u?`<p class="verdict warn">Some abilities in the combo use mana
 
 /* build vs build */
 const METRICS={pct:["Combo damage, % of target HP (over 100% is overkill)",r=>r.combo/r.pool*100,v=>Math.round(v)+"%"],ttk:["Time to kill (s)",r=>Math.min(r.ttk,60),v=>v.toFixed(1)+" s"],dps:["Auto-attack DPS",r=>r.dps,v=>fmt(v)],combo:["Combo damage",r=>r.combo,v=>fmt(v)]};
-const cmpKit=bk=>{const C=S.cmp2,B=C[bk];return{c:C.c,cb:B.cb,pt:C.pt,rk:null,order:C.order,ab:C.ab,castO:C.castO,b:B.b,rn:B.rn,ss:B.ss}};
-const tKit=()=>{const T=S.cmp2.T;return{c:T.c,cb:T.cb,pt:T.pt,rk:null,order:T.order,ab:T.ab||[],castO:T.castO,b:T.b||{},rn:T.rn,ss:T.ss}};
+const cmpKit=bk=>{const C=S.cmp2,B=C[bk];return{c:C.c,cb:B.cb,pt:C.pt,rk:C.rk||null,order:C.order,ab:C.ab,castO:C.castO,b:B.b,rn:B.rn,ss:B.ss}};
+const tKit=()=>{const T=S.cmp2.T;return{c:T.c,cb:T.cb,pt:T.pt,rk:T.rk||null,order:T.order,ab:T.ab||[],castO:T.castO,b:T.b||{},rn:T.rn,ss:T.ss}};
 const tLvl=L=>S.cmp2.T.follow?L:+S.cmp2.T.lvl;
 /* self effects active in target state si at attacker level L: the abilities switched on there, plus (when it fights back) the ones in its combo */
 function stateFx(si,L){const T=S.cmp2.T,tl=tLvl(L),k=tKit(),out=[],st=T.st[si]||{};
@@ -652,9 +652,10 @@ const statLine=(s,b,dz,s0)=>{s0=s0||s;const sh=b?(+b.shield||0)+aggBuffs(b,s.L).
 const tLine=(t,dz)=>(Math.round(dz.ar)<Math.round(t.ar)||Math.round(dz.mr)<Math.round(t.mr)||dz.amp>0||dz.mamp>0)?`<br><span>Target after this build's debuffs:</span> ${sv("Armor",Math.max(0,dz.ar),t.ar,0,"debuffs")}${sv("MR",Math.max(0,dz.mr),t.mr,0,"debuffs")}${dz.amp>0?`<span class="dn">takes +${fmt(dz.amp)}% damage</span>`:""}${dz.mamp>0?`<span class="dn">+${fmt(dz.mamp)}% magic</span>`:""}`:"";
 
 /* kit context for a form path: champion, kit and the attacker's stats now */
+const rkLvl=(p,o)=>p==="cmp2"?+S.cmp2.at:p==="cmp2.T"?tLvl(S.cmp2.at):+o.lvl;
 function kitCtx(p){
-  if(p==="cmp2.T"){const C=S.cmp2,T=C.T,L=T.follow?C.at:+T.lvl;return{k:tKit(),A:stats({c:T.c,items:tOwn(C.at),stacks:T.stacks},T.b,T.rn,L),L,fixed:true}}
-  if(p==="cmp2"){const C=S.cmp2,A=stats({c:C.c,items:buildOwn("A",C.at),stacks:C.stacks},C.A.b,C.A.rn,C.at);return{k:{...cmpKit("A")},A,L:C.at,fixed:true}}
+  if(p==="cmp2.T"){const C=S.cmp2,T=C.T,L=T.follow?C.at:+T.lvl;return{k:tKit(),A:stats({c:T.c,items:tOwn(C.at),stacks:T.stacks},T.b,T.rn,L),L,fixed:false}}
+  if(p==="cmp2"){const C=S.cmp2,A=stats({c:C.c,items:buildOwn("A",C.at),stacks:C.stacks},C.A.b,C.A.rn,C.at);return{k:{...cmpKit("A")},A,L:C.at,fixed:false}}
   const o=S[p];return{k:o,A:stats(o,o.b,o.rn),L:+o.lvl,fixed:false}}
 const TN={P:"physical",M:"magic",T:"true"},TC={P:"var(--ph)",M:"var(--mg)",T:"#c9d1d4"};
 function updateParts(){document.querySelectorAll("[data-pv]").forEach(el=>{const[p,slot,i]=el.dataset.pv.split("|"),x=kitCtx(p);
@@ -676,7 +677,7 @@ const sel=(p,v,pairs,l)=>`<label>${l}<select data-p="${p}">${pairs.map(([k,t])=>
 function skillsForm(p,o,champ,fixed){
   const A=ABIL&&ABIL[champ];if(!A)return`<p class="note">${ABIL?"No ability data for this champion.":"Loading ability data…"}</p>`;
   const manual=!fixed&&o.rk;
-  return`<div class="ck" style="min-height:0;margin-bottom:4px">${fixed?`Ranks follow each level on the chart, using the skill order below.`:`<label class="ck" style="margin:0"><input type="checkbox" data-rkauto="${p}"${manual?"":" checked"}>Ranks follow my level and skill order</label>`}</div>${fixed?"":`<p class="pts" data-ptsof="${p}"></p>`}
+  return`<div class="ck" style="min-height:0;margin-bottom:4px">${fixed?`Ranks follow each level on the chart, using the skill order below.`:`<label class="ck" style="margin:0"><input type="checkbox" data-rkauto="${p}"${manual?"":" checked"}>Ranks follow ${p.startsWith("cmp2")?"each level on the chart and the skill order":"my level and skill order"}</label>${manual&&p.startsWith("cmp2")?`<span class="note" style="margin:0">Your own ranks. At lower levels on the chart, each skill is capped at the most that level allows.</span>`:""}`}</div>${fixed?"":`<p class="pts" data-ptsof="${p}"></p>`}
   ${SLOTS.map(sl=>{const sp=A[sl];const mr=maxRank(champ,sl);const pts=sp.parts;
     return`<div class="sk"><span data-tip="s|${esc(champ)}|${sl}">${sIco(champ,sl,44)}</span><div><div class="top"><span class="key">${sl==="P"?"Passive":sl}</span><span class="nm">${esc(sp.n)}</span>
     ${sl==="P"?"":`<span class="pips" data-pipof="${p}|${sl}">${Array.from({length:mr},(_,i)=>`<button class="pip" ${fixed?"disabled":""} data-pip="${p}|${sl}|${i+1}" aria-label="${esc(sp.n)} rank ${i+1}">${i+1}</button>`).join("")}</span>`}</div>
@@ -788,7 +789,7 @@ function cmpForms(){const C=S.cmp2,T=C.T;
   const own=["P","Q","W","E","R"].filter(sl=>ownFx(T.c,sl).some(f=>f.kind==="self"));
   const stForm=si=>`<div class="mem"><div class="g3"><label>${si?"Second state":"First state"} name<input maxlength="24" value="${esc(T.st[si].name)}" data-p="cmp2.T.st.${si}.name"></label></div>
   ${own.length?`<div class="chips">${own.map(sl=>{const f=ownFx(T.c,sl).find(f=>f.kind==="self");return`<button class="btn" aria-pressed="${(T.st[si].on||[]).includes(sl)}" data-ston="${si}|${sl}" data-tip="e|self|${f.id}">${sIco(T.c,sl,24)}${sl} active: ${esc(f.e[1].split(": ").slice(1).join(": ")||f.e[1])}</button>`}).join("")}</div>`:`<p class="note" style="margin:0">None of ${esc(T.c)}'s abilities has a defensive effect we model yet, so this state uses its items and runes only.</p>`}<p class="stats" id="stS${si}"></p></div>`;
-  return`<section class="card wide"><h2>Your champion, shared by both builds</h2>${champPick("cmp2",C,"Champion",false)}${stackable(C.c)?`<div class="g3">${num("cmp2.stacks",C.stacks,"Stacks: "+STACKTXT[C.c])}</div>`:""}<h3>Skills</h3>${skillsForm("cmp2",C,C.c,true)}${extraForm("cmp2",C)}
+  return`<section class="card wide"><h2>Your champion, shared by both builds</h2>${champPick("cmp2",C,"Champion",false)}${stackable(C.c)?`<div class="g3">${num("cmp2.stacks",C.stacks,"Stacks: "+STACKTXT[C.c])}</div>`:""}<h3>Skills</h3>${skillsForm("cmp2",C,C.c,false)}${extraForm("cmp2",C)}
   ${gsForm("cmp2.gs",C.gs,C.link?"Game state, shared by both builds":"Game state for build A")}
   <div class="chips"><label class="ck"><input type="checkbox" data-c="cmp2.limit" data-rebuild${C.limit?" checked":""}>Limit each build to the gold earned (items are bought in slot order; one you can't finish counts only its components)</label>
   <label class="ck"><input type="checkbox" data-c="cmp2.link" data-rebuild${C.link?" checked":""}>Link build A and B: same player, same game, same gold</label></div>
@@ -801,7 +802,7 @@ function cmpForms(){const C=S.cmp2,T=C.T;
   <h3>Target states</h3><p class="note" style="margin:0 0 8px">Switch on the target's own abilities that make it tankier (for example a defensive ultimate). Their rank follows the target's level. With two states, every build is drawn against both.</p>
   ${stForm(0)}<label class="ck"><input type="checkbox" data-c="cmp2.T.two" data-rebuild${T.two?" checked":""}>Compare against a second state</label>${T.two?stForm(1):""}
   <h3>Its combo</h3>${comboForm("cmp2.T",T.cb,T.c)}
-  <h3>Its skills</h3>${skillsForm("cmp2.T",T,T.c,true)}
+  <h3>Its skills</h3>${skillsForm("cmp2.T",T,T.c,false)}
   <h3>Fight back</h3><label class="ck"><input type="checkbox" data-c="cmp2.T.fight" data-rebuild${T.fight?" checked":""}>The target hits back with this combo (adds a trade column to the table)</label>
   <div class="g4">${num("win",S.win,"Trade window (s)",0.5)}</div>
   ${runeForm("cmp2.T",T.rn)}</section>`;
@@ -880,7 +881,7 @@ document.addEventListener("pointerup",e=>endDrag(e,false));document.addEventList
 document.addEventListener("click",e=>{if(performance.now()-dragged<150){e.stopPropagation();e.preventDefault();dragged=0}},true);
 
 document.addEventListener("input",e=>{const t=e.target,p=t.dataset.p,c=t.dataset.c;
-  if(t.dataset.rkauto){const o=getP(t.dataset.rkauto);if(t.checked)o.rk=null;else{const L=+o.lvl;o.rk={Q:rankAt("Q",L,o.order),W:rankAt("W",L,o.order),E:rankAt("E",L,o.order),R:rankAt("R",L,o.order)}}render();return}
+  if(t.dataset.rkauto){const o=getP(t.dataset.rkauto);if(t.checked)o.rk=null;else{const L=rkLvl(t.dataset.rkauto,o);o.rk={Q:rankAt("Q",L,o.order),W:rankAt("W",L,o.order),E:rankAt("E",L,o.order),R:rankAt("R",L,o.order)}}render();return}
   if(c){setP(c,t.checked);if("rebuild" in t.dataset)build();else render();return}if(!p)return;
   if(/^cmp2\.(gs|gsB|T\.gs)\.(min|cs|k|d|a)$/.test(p))reanchor(+S.cmp2.at);
   const v=NUMF.test(p)||t.type==="range"?(t.value===""?0:+t.value):t.value;setP(p,v);
@@ -900,7 +901,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if("iclose" in d){closePicker();return}
   if(d.crit){S.crit=d.crit;render();return}
   if(d.mode){S.mode=d.mode;history.replaceState(null,"","#"+d.mode);build();return}
-  if(d.pip){const[p,sl,n]=d.pip.split("|"),o=getP(p);const L=+o.lvl;if(!o.rk)o.rk={Q:rankAt("Q",L,o.order),W:rankAt("W",L,o.order),E:rankAt("E",L,o.order),R:rankAt("R",L,o.order)};
+  if(d.pip){const[p,sl,n]=d.pip.split("|"),o=getP(p);const L=rkLvl(p,o);if(!o.rk)o.rk={Q:rankAt("Q",L,o.order),W:rankAt("W",L,o.order),E:rankAt("E",L,o.order),R:rankAt("R",L,o.order)};
     let v=o.rk[sl]===+n?+n-1:+n;v=Math.min(v,rkCap(sl,L));const others=["Q","W","E","R"].filter(x=>x!==sl).reduce((t,x)=>t+Math.min(o.rk[x]||0,rkCap(x,L)),0);v=Math.max(0,Math.min(v,L-others));o.rk[sl]=v;const cb=document.querySelector(`[data-rkauto="${p}"]`);if(cb)cb.checked=false;render();return}
   if(d.part){const[p,sl,i]=d.part.split("|"),o=getP(p);o.pt=o.pt||{};const cur=(o.pt[sl]||[0]).slice(),j=cur.indexOf(+i);if(j<0)cur.push(+i);else cur.splice(j,1);o.pt[sl]=cur;b.setAttribute("aria-pressed",j<0);render();return}
   if(d.addtok){const[p,t]=d.addtok.split("|");getP(p).cb.push(t);build();return}
