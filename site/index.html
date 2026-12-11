@@ -372,22 +372,22 @@ const DEF={mode:"cmp",win:4,patch:PATCH,crit:"avg",
   A:side("Jinx",11,["Infinity Edge","Kraken Slayer","Berserker's Greaves","","",""],rnOf("Lethal Tempo",["Legend: Alacrity","Cut Down","Sudden Impact","Treasure Hunter"],{off:"as"}),["W","AA","AA","E","R","AA"]),
   B:side("Darius",11,["Sunfire Aegis","Plated Steelcaps","Black Cleaver","","",""],rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),["E","AA","Q","W","AA","R"]),
   cmp2:{c:"Varus",order:"QWE",pt:{W:[0,2]},cast:2,ab:[],metric:"pct",noItems:false,at:11,
-    A:{name:"On-hit",items:["Doran's Blade","Blade of The Ruined King","Guinsoo's Rageblade","Berserker's Greaves","Terminus",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["AA","AA","AA","W","Q","E","HE"],b:zb(),ss:["Flash","Heal"]},
-    B:{name:"Lethality",items:["Doran's Blade","Youmuu's Ghostblade","The Collector","Serylda's Grudge","Ionian Boots of Lucidity",""],rn:rnOf("Arcane Comet",["Manaflow Band","Transcendence","Gathering Storm","Sudden Impact","Treasure Hunter"]),cb:["E","Q","AA","R","AA","HE"],b:zb(),ss:["Flash","Heal"]},
+    A:{name:"On-hit",items:["Doran's Blade","Blade of The Ruined King","Guinsoo's Rageblade","Berserker's Greaves","Terminus",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["AA","AA","AA","W","Q","E"],b:zb(),ss:["Flash","Heal"]},
+    B:{name:"Lethality",items:["Doran's Blade","Youmuu's Ghostblade","The Collector","Serylda's Grudge","Ionian Boots of Lucidity",""],rn:rnOf("Arcane Comet",["Manaflow Band","Transcendence","Gathering Storm","Sudden Impact","Treasure Hunter"]),cb:["E","Q","AA","R","AA"],b:zb(),ss:["Flash","Heal"]},
     T:{c:"Jinx",lvl:11,items:["Doran's Blade","Kraken Slayer","Berserker's Greaves","Infinity Edge","",""],useItems:true,follow:true,rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Taste of Blood","Treasure Hunter"],{off:"as"}),cb:["W","AA","AA","AA","E","R"],order:"QWE",pt:{},cast:2,ab:[],b:zb(),
-      st:[{name:"Base",on:[]},{name:"Abilities up",on:[]}],two:false,fight:true,ss:["Flash","Heal"],glimit:true,gs:{cs:120,k:1,d:0,a:2}},
-    gs:{lvl:11,min:15,cs:120,k:1,d:0,a:2},gsB:{lvl:11,min:15,cs:120,k:1,d:0,a:2},link:true,limit:true}};
+      st:[{name:"Base",on:[]},{name:"Abilities up",on:[]}],two:false,fight:true,ss:["Flash","Heal"],glimit:false,gs:{cs:120,k:1,d:0,a:2}},
+    gs:{lvl:11,min:15,cs:120,k:1,d:0,a:2},gsB:{lvl:11,min:15,cs:120,k:1,d:0,a:2},link:true,limit:false}};
 function fill(d,s){if(s==null)return structuredClone(d);if(typeof d!=="object"||d===null||Array.isArray(d))return s;const o={...s};for(const k in d)o[k]=fill(d[k],s[k]);return o}
 let S;try{S=JSON.parse(localStorage.getItem("vdummy2")||localStorage.getItem("vdummy1"))}catch(e){}
 if(S)[S.A,S.B,S.cmp2&&S.cmp2.A,S.cmp2&&S.cmp2.B].forEach(o=>{if(!o||!o.rn||o.rn.p)return;const r=o.rn,kk=KEYS.find(k=>k[0]===r.k);o.rn=rnOf(kk?kk[1]:"",r.m||[],{off:r.off||"af",flex:r.flex||"af",def:r.def||"hp",souls:r.souls||0})});
-S=fill(DEF,S||{});[S.A,S.B,S.cmp2.A,S.cmp2.B].forEach(o=>{const b=o.b;b.dl=b.dl||[];if(b.deb&&DEBOLD[b.deb]&&!b.dl.some(x=>x.id===DEBOLD[b.deb]))b.dl.push({id:DEBOLD[b.deb],rk:+b.drk||5});delete b.deb;delete b.drk});["A","B"].forEach(k=>{S[k].ab=(S[k].ab||[]).filter(r=>!/^Sample/.test(r.n||""))});
+const fresh=!S;S=fill(DEF,S||{});[S.A,S.B,S.cmp2.A,S.cmp2.B].forEach(o=>{const b=o.b;b.dl=b.dl||[];if(b.deb&&DEBOLD[b.deb]&&!b.dl.some(x=>x.id===DEBOLD[b.deb]))b.dl.push({id:DEBOLD[b.deb],rk:+b.drk||5});delete b.deb;delete b.drk});["A","B"].forEach(k=>{S[k].ab=(S[k].ab||[]).filter(r=>!/^Sample/.test(r.n||""))});
 const save=()=>{try{localStorage.setItem("vdummy2",JSON.stringify(S))}catch(e){}};
 if(S.mode==="duel"&&!S.merged&&S.A&&S.B){const C=S.cmp2;C.c=S.A.c;C.order=S.A.order;Object.assign(C.A,{name:"Duel build",items:S.A.items.slice(),rn:structuredClone(S.A.rn),cb:S.A.cb.slice(),b:structuredClone(S.A.b)});
   Object.assign(C.T,{c:S.B.c,lvl:S.B.lvl,items:S.B.items.slice(),useItems:true,rn:structuredClone(S.B.rn),cb:S.B.cb.slice(),order:S.B.order,pt:{},st:[{name:"Base",b:{sl:[]}},{name:"Second state",b:{sl:[]}}],two:false,fight:true});C.pt=S.A.pt||{};C.at=+S.A.lvl||C.at}
 S.merged=true;S.mode="cmp";
 {const T=S.cmp2.T;if(!S.v5&&T.c==="Nasus"&&(T.st||[]).some(x=>/Nasus R|No ult/.test(x.name||"")))S.cmp2.T=structuredClone(DEF.cmp2.T);
   S.cmp2.T.st.forEach(st=>{if(!st.on)st.on=((st.b&&st.b.sl)||[]).map(x=>{const e=TSELF.find(y=>y[0]===x.id);return e&&e[2].ic[1]===S.cmp2.T.c?e[2].ic[2]:null}).filter(Boolean);delete st.b});if(!S.v6){const st=S.cmp2.T.st;if(st[0]&&st[0].name==="No ult")st[0]={name:"Base",on:[]};if(st[1]&&st[1].name==="Nasus R active"){st[1]={name:"Abilities up",on:[]};S.cmp2.T.two=false}}
-  if(!S.v7){const C=S.cmp2;[C.A,C.B,C.T].forEach(o=>(o.ss||[]).forEach(n=>{const t=TOKSUM[n];if(t&&o.cb&&!o.cb.includes(t))o.cb.push(t)}))}
+  if(!S.v7&&!fresh){const C=S.cmp2;[C.A,C.B,C.T].forEach(o=>(o.ss||[]).forEach(n=>{const t=TOKSUM[n];if(t&&o.cb&&!o.cb.includes(t))o.cb.push(t)}))}
   S.v4=true;S.v5=true;S.v6=true;S.v7=true}
 if(!S.v8){S.cmp2.castO=0;S.cmp2.T.castO=0;S.v8=true}delete S.team;delete S.tb;
 /* per-patch values of ally and target effects (only ones that changed from the latest patch) */
