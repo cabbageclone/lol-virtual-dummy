@@ -371,11 +371,11 @@ function goldLine(o,st){const g=goldAt(o.gs||{}),cost=st.gold,d=g.total-cost,cpm
 const DEF={mode:"cmp",win:4,patch:PATCH,crit:"avg",
   A:side("Jinx",11,["Infinity Edge","Kraken Slayer","Berserker's Greaves","","",""],rnOf("Lethal Tempo",["Legend: Alacrity","Cut Down","Sudden Impact","Treasure Hunter"],{off:"as"}),["W","AA","AA","E","R","AA"]),
   B:side("Darius",11,["Sunfire Aegis","Plated Steelcaps","Black Cleaver","","",""],rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),["E","AA","Q","W","AA","R"]),
-  cmp2:{c:"Caitlyn",order:"QWE",pt:{},cast:2,ab:[],metric:"pct",noItems:false,at:11,
-    A:{name:"Crit",items:["Doran's Blade","Infinity Edge","Navori Flickerblade","Berserker's Greaves","",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
-    B:{name:"Lethality",items:["Doran's Blade","Youmuu's Ghostblade","The Collector","Serylda's Grudge","Berserker's Greaves",""],rn:rnOf("Press the Attack",["Presence of Mind","Legend: Alacrity","Coup de Grace","Sudden Impact","Treasure Hunter"]),cb:["Q","AA","AA","AA","AA","P","HE"],b:zb(),ss:["Flash","Heal"]},
-    T:{c:"Darius",lvl:11,items:["Doran's Blade","Stridebreaker","Plated Steelcaps","Sterak's Gage","Dead Man's Plate",""],useItems:true,follow:true,rn:rnOf("Conqueror",["Triumph","Legend: Haste","Last Stand","Bone Plating","Overgrowth"]),cb:["E","AA","Q","W","AA","R"],order:"QEW",pt:{},cast:2,ab:[],b:zb(),
-      st:[{name:"Base",on:[]},{name:"Abilities up",on:[]}],two:false,fight:true,ss:["Flash","Ghost"],glimit:true,gs:{cs:120,k:1,d:0,a:2}},
+  cmp2:{c:"Varus",order:"QWE",pt:{W:[0,2]},cast:2,ab:[],metric:"pct",noItems:false,at:11,
+    A:{name:"On-hit",items:["Doran's Blade","Blade of The Ruined King","Guinsoo's Rageblade","Berserker's Greaves","Terminus",""],rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Absolute Focus","Gathering Storm"],{off:"as"}),cb:["AA","AA","AA","W","Q","E","HE"],b:zb(),ss:["Flash","Heal"]},
+    B:{name:"Lethality",items:["Doran's Blade","Youmuu's Ghostblade","The Collector","Serylda's Grudge","Ionian Boots of Lucidity",""],rn:rnOf("Arcane Comet",["Manaflow Band","Transcendence","Gathering Storm","Sudden Impact","Treasure Hunter"]),cb:["E","Q","AA","R","AA","HE"],b:zb(),ss:["Flash","Heal"]},
+    T:{c:"Jinx",lvl:11,items:["Doran's Blade","Kraken Slayer","Berserker's Greaves","Infinity Edge","",""],useItems:true,follow:true,rn:rnOf("Lethal Tempo",["Presence of Mind","Legend: Alacrity","Cut Down","Taste of Blood","Treasure Hunter"],{off:"as"}),cb:["W","AA","AA","AA","E","R"],order:"QWE",pt:{},cast:2,ab:[],b:zb(),
+      st:[{name:"Base",on:[]},{name:"Abilities up",on:[]}],two:false,fight:true,ss:["Flash","Heal"],glimit:true,gs:{cs:120,k:1,d:0,a:2}},
     gs:{lvl:11,min:15,cs:120,k:1,d:0,a:2},gsB:{lvl:11,min:15,cs:120,k:1,d:0,a:2},link:true,limit:true}};
 function fill(d,s){if(s==null)return structuredClone(d);if(typeof d!=="object"||d===null||Array.isArray(d))return s;const o={...s};for(const k in d)o[k]=fill(d[k],s[k]);return o}
 let S;try{S=JSON.parse(localStorage.getItem("vdummy2")||localStorage.getItem("vdummy1"))}catch(e){}
